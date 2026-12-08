@@ -153,7 +153,6 @@ export default function PropertyTaxAppeal() {
 
   async function handleLeadSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!leadConsent) return;
 
     // Parse address into street + city
     const parts = address.split(",").map((s) => s.trim());
@@ -196,6 +195,7 @@ export default function PropertyTaxAppeal() {
           })(),
           lead_type: "info_request",
           source: "tax_appeal_page",
+          sms_consent: leadConsent,
         }),
       });
     } catch { /* best effort */ }
@@ -597,8 +597,7 @@ export default function PropertyTaxAppeal() {
                   <SmsConsent checked={leadConsent} onChange={setLeadConsent} />
                   <button
                     type="submit"
-                    disabled={!leadConsent}
-                    className="w-full rounded-lg bg-gold px-6 py-3 font-bold text-navy hover:bg-yellow-400 disabled:opacity-40"
+                    className="w-full rounded-lg bg-gold px-6 py-3 font-bold text-navy hover:bg-yellow-400"
                   >
                     Match Me with a Specialist
                   </button>

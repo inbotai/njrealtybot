@@ -37,15 +37,23 @@ export default function LeadGate({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !phone.trim()) return;
-    if (!consent) {
-      setError("Please accept the messaging consent to continue.");
-      return;
-    }
     setError("");
     setLoading(true);
     try {
-      if (resultsText) {
-        // Send results via WhatsApp/SMS + capture lead in one call
+      // Record the opt-in choice before any text. The API only messages numbers with a saved consent.
+      const saved = await fetch(`${IDX_API}/api/idx/leads`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: name.trim(),
+          phone: phone.trim(),
+          message,
+          lead_type: "info_request",
+          source,
+          sms_consent: consent,
+        }),
+      });
+      if (consent && resultsText && saved.ok) {
         await fetch(`${IDX_API}/api/idx/send-results`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -55,19 +63,6 @@ export default function LeadGate({
             channel,
             tool: source,
             results: resultsText,
-          }),
-        });
-      } else {
-        // Just capture lead (no results to send)
-        await fetch(`${IDX_API}/api/idx/leads`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            full_name: name.trim(),
-            phone: phone.trim(),
-            message,
-            lead_type: "info_request",
-            source,
           }),
         });
       }
@@ -81,12 +76,14 @@ export default function LeadGate({
     return (
       <div className={`rounded-2xl ${inline ? "bg-emerald-50 border border-emerald-200" : "bg-emerald-900/30 border border-emerald-500/30"} p-6 text-center`}>
         <p className={`text-xl font-bold ${inline ? "text-emerald-700" : "text-emerald-400"}`}>
-          Sent, {name.split(" ")[0]}!
+          {resultsText && consent ? `Sent, ${name.split(" ")[0]}!` : `Saved, ${name.split(" ")[0]}!`}
         </p>
         <p className={`mt-2 text-sm ${inline ? "text-emerald-600" : "text-gray-300"}`}>
-          {resultsText
+          {resultsText && consent
             ? `Check your ${channel === "sms" ? "text messages" : "WhatsApp"} — your results are on the way.`
-            : `We'll reach out to ${phone} shortly.`}
+            : resultsText
+              ? "Your details are saved. We only send texts if you opt in."
+              : `We'll reach out to ${phone} shortly.`}
         </p>
       </div>
     );
@@ -148,7 +145,7 @@ export default function LeadGate({
 
       {error && <p className="text-xs text-red-500 font-medium">{error}</p>}
 
-      <button type="submit" disabled={!name.trim() || !phone.trim() || !consent || loading} className={btnCls}>
+      <button type="submit" disabled={!name.trim() || !phone.trim() || loading} className={btnCls}>
         {loading ? "Sending..." : resultsText ? `Send via ${channel === "sms" ? "SMS" : "WhatsApp"}` : valueProp}
       </button>
     </form>

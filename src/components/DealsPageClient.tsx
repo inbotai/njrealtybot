@@ -157,7 +157,6 @@ function DealsLeadCapture({ deals }: { deals: DealOpportunity[] }) {
   async function handleSubmit() {
     if (!name.trim() || !phone.trim()) { setError("Name and phone are required"); return; }
     if (categories.length === 0) { setError("Select at least one property type"); return; }
-    if (!consent) { setError("Please accept the messaging consent"); return; }
     setSaving(true); setError("");
     try {
       await submitLead({
@@ -166,17 +165,19 @@ function DealsLeadCapture({ deals }: { deals: DealOpportunity[] }) {
         message: `Deal alerts: ${categories.join(", ")}${city ? ` in ${city}` : ""}`,
         lead_type: "info_request",
         source: "deals_page",
+        sms_consent: consent,
       });
-      // Send confirmation SMS
-      await fetch(`${IDX_API}/api/idx/send-results`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          full_name: name.trim(), phone: phone.trim(), channel: "sms",
-          tool: "deal_alerts",
-          results: `You're signed up for Deal Alerts! Looking for: ${categories.join(", ")}${city ? ` in ${city}` : ""}. We'll text you when new deals match. Reply STOP to opt out. - Garden State AI`,
-        }),
-      }).catch(() => {});
+      if (consent) {
+        await fetch(`${IDX_API}/api/idx/send-results`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: name.trim(), phone: phone.trim(), channel: "sms",
+            tool: "deal_alerts",
+            results: `You're signed up for Deal Alerts! Looking for: ${categories.join(", ")}${city ? ` in ${city}` : ""}. We'll text you when new deals match. Reply STOP to opt out. - Garden State AI`,
+          }),
+        }).catch(() => {});
+      }
       setStep("done");
     } catch {
       setError("Could not save. Please try again.");
@@ -192,7 +193,11 @@ function DealsLeadCapture({ deals }: { deals: DealOpportunity[] }) {
         <div className="text-4xl mb-3">{"\u2705"}</div>
         <h3 className="text-xl font-bold text-gray-800">You&apos;re all set, {name.split(" ")[0]}!</h3>
         <p className="text-gray-600 mt-3">Looking for: <strong>{categories.join(", ")}</strong>{city ? ` in ${city}` : ""}</p>
-        <p className="text-gray-600 mt-2">We&apos;ve sent a confirmation to your phone. We&apos;ll text you when new deals match your criteria.</p>
+        <p className="text-gray-600 mt-2">
+          {consent
+            ? "We've sent a confirmation to your phone. We'll text you when new deals match your criteria."
+            : "Your details are saved. We only send texts if you opt in."}
+        </p>
       </div>
     );
   }

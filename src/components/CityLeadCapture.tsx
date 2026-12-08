@@ -28,7 +28,7 @@ function LeadCard({
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!phone.trim() || !consent) return;
+    if (!phone.trim()) return;
     setLoading(true);
     setError("");
     try {
@@ -38,6 +38,7 @@ function LeadCard({
         message: `${title} — ${city}. Source: ${source}.`,
         lead_type: intent === "sell" ? "listing_request" : "buyer_waitlist",
         source,
+        sms_consent: consent,
       });
       setDone(true);
     } catch {
@@ -71,7 +72,7 @@ function LeadCard({
           {error && <p className="text-sm text-red-600">{error}</p>}
           <button
             type="submit"
-            disabled={loading || !consent}
+            disabled={loading}
             className="w-full rounded-lg bg-navy px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
           >
             {loading ? "Sending..." : intent === "sell" ? "Get My 2026 Valuation" : "Get Instant Alerts"}

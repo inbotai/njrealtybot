@@ -390,10 +390,9 @@ export default function ValeChatPage() {
           </button>
         )}
       </form>
-      <p className="mt-2 text-center text-[10px] text-gray-400 leading-relaxed">
-        By chatting, you consent to receive messages from Garden State AI about property alerts and real estate services.
-        Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out.
-        Your mobile info will not be shared with third parties.{" "}
+      <p className="mt-2 text-center text-xs text-gray-600 leading-relaxed">
+        Vale is an AI assistant. We only send texts if you opt in.
+        Msg &amp; data rates may apply. Reply STOP to opt out.{" "}
         <a href="/privacy" target="_blank" className="underline hover:text-indigo-500">Privacy Policy</a>
         {" & "}
         <a href="/terms" target="_blank" className="underline hover:text-indigo-500">Terms</a>.

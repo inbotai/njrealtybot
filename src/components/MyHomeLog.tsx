@@ -395,6 +395,7 @@ function MyHomeLogInner() {
             lead_type: "info_request",
             source: "myhome_log",
             message: "Signed up for MyHome Log",
+            sms_consent: smsConsent,
           }),
         }).catch(() => {});
       } else {
@@ -531,7 +532,7 @@ function MyHomeLogInner() {
                   </div>
                   <SmsConsent checked={smsConsent} onChange={setSmsConsent} />
                   {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-                  <button type="submit" disabled={loading || !phone.trim() || !setupName.trim() || !smsConsent}
+                  <button type="submit" disabled={loading || !phone.trim() || !setupName.trim()}
                     className="mt-4 w-full rounded-lg bg-gold px-6 py-3 font-bold text-navy hover:bg-yellow-400 disabled:opacity-40 transition">
                     {loading ? "Sending code..." : "Send Verification Code"}
                   </button>

@@ -37,6 +37,7 @@ import { LISTING_PAGE_REVALIDATE, MARKET_PAGE_REVALIDATE, OPEN_HOUSE_PAGE_REVALI
 import { listingStatusPresentation } from "../src/lib/listing-status";
 import { formatUtcDate } from "../src/lib/stable-date";
 import { shouldRunMiddleware } from "../src/middleware";
+import { runA2pOptionalConsentChecks } from "./a2p-optional-consent";
 
 const IDX_API = "https://inbot-idx-api-production.up.railway.app";
 
@@ -1656,6 +1657,14 @@ async function runLocalTests(): Promise<{ id: string; description: string; pass:
       allowedPath("*", "/property") &&
       robots.includes("https://gardenstate.ai/sitemap.xml"),
     `listing ${LISTING_PAGE_REVALIDATE}s market ${MARKET_PAGE_REVALIDATE}s header ${cacheHeader}`,
+  );
+
+  const a2p = runA2pOptionalConsentChecks();
+  check(
+    "A2P-001",
+    "SMS consent stays optional and texts send only after opt-in",
+    a2p.pass,
+    a2p.detail,
   );
 
   return results;

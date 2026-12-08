@@ -15,7 +15,6 @@ export default function MarketLeadCapture({ city }: { city: string }) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!phone.trim()) return;
-    if (!consent) return;
     setLoading(true);
     try {
       await submitLead({
@@ -27,6 +26,7 @@ export default function MarketLeadCapture({ city }: { city: string }) {
               : "home valuation to sell"
         }.`,
         lead_type: interest === "sell" ? "listing_request" : "buyer_waitlist",
+        sms_consent: consent,
       });
     } catch { /* still show success */ }
     setSubmitted(true);
@@ -86,7 +86,7 @@ export default function MarketLeadCapture({ city }: { city: string }) {
             <input type="tel" value={phone} onChange={e => setPhone(e.target.value)}
               placeholder="Phone or WhatsApp" required
               className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-gold focus:outline-none" />
-            <button type="submit" disabled={loading || !phone.trim() || !consent}
+            <button type="submit" disabled={loading || !phone.trim()}
               className="whitespace-nowrap rounded-lg bg-gold px-6 py-2.5 font-bold text-navy hover:bg-yellow-400 disabled:opacity-40">
               {loading ? "..." : "Sign Up Free"}
             </button>

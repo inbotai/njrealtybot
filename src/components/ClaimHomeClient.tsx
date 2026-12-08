@@ -41,7 +41,6 @@ export default function ClaimHomeClient() {
   async function handleClaim(e: React.FormEvent) {
     e.preventDefault();
     if (!address.trim() || !city.trim() || !name.trim() || !phone.trim()) return;
-    if (!consent) return;
     setLoading(true);
     setError(null);
 
@@ -58,6 +57,7 @@ export default function ClaimHomeClient() {
           mortgageBalance: mortgage ? Number(mortgage.replace(/[^0-9.]/g, "")) : undefined,
           purchasePrice: purchasePrice ? Number(purchasePrice.replace(/[^0-9.]/g, "")) : undefined,
           purchaseYear: purchaseYear ? Number(purchaseYear) : undefined,
+          sms_consent: consent,
         }),
       });
       if (!res.ok) {
@@ -173,7 +173,7 @@ export default function ClaimHomeClient() {
                   className="rounded-lg border border-gray-300 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50">
                   Back
                 </button>
-                <button type="submit" disabled={loading || !name.trim() || !phone.trim() || !consent}
+                <button type="submit" disabled={loading || !name.trim() || !phone.trim()}
                   className="flex-1 rounded-lg bg-gold px-6 py-3 font-bold text-navy hover:bg-yellow-400 disabled:opacity-50">
                   {loading ? "Analyzing..." : "Claim My Home"}
                 </button>
