@@ -197,7 +197,7 @@ export default function Footer() {
           </p>
 
           {/* Copyright */}
-          <p className="text-[10px]">&copy; {new Date().getFullYear()} Garden State AI LLC. All rights reserved.</p>
+          <p className="text-[10px]">&copy; {new Date().getFullYear()} Garden State AI. All rights reserved.</p>
         </div>
       </div>
 

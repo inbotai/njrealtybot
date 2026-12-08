@@ -166,6 +166,14 @@ export function runA2pOptionalConsentChecks(): { pass: boolean; detail: string }
   if (!sms.includes("Garden State AI (BHG Real Estate | Green Team)")) {
     failures.push("src/components/SmsConsent.tsx: brand wording changed");
   }
+  if (sms.includes("Garden State AI LLC")) {
+    failures.push("src/components/SmsConsent.tsx: consent checkbox must not say LLC");
+  }
+  for (const { file, text } of sources) {
+    if (text.includes("Garden State AI LLC")) {
+      failures.push(`${rel(file)}: still says Garden State AI LLC`);
+    }
+  }
 
   const api = readFileSync(join(SRC, "lib/api.ts"), "utf8");
   if (!/sms_consent\?\s*:\s*boolean/.test(api)) {
