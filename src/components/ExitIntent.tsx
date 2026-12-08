@@ -47,7 +47,6 @@ export default function ExitIntent() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!phone.trim()) return;
-    if (!consent) return;
     setLoading(true);
     try {
       await submitLead({
@@ -55,6 +54,7 @@ export default function ExitIntent() {
         phone: phone.trim(),
         message: `Exit intent lead — interest: ${interest || "not specified"}. Captured from ${window.location.pathname}`,
         lead_type: interest === "buy" ? "buyer_waitlist" : "info_request",
+        sms_consent: consent,
       });
     } catch { /* still show success */ }
     setSubmitted(true);
@@ -113,7 +113,7 @@ export default function ExitIntent() {
                 placeholder="Phone or WhatsApp" required
                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-gold focus:outline-none" />
               <SmsConsent checked={consent} onChange={setConsent} />
-              <button type="submit" disabled={loading || !phone.trim() || !consent}
+              <button type="submit" disabled={loading || !phone.trim()}
                 className="w-full rounded-lg bg-gold px-6 py-3 font-bold text-navy hover:bg-yellow-400 disabled:opacity-40">
                 {loading ? "..." : interest === "sell" ? "Get My Free Valuation" : interest === "invest" ? "Send Me Deals" : "Keep Me Updated"}
               </button>

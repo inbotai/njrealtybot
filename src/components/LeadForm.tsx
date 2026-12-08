@@ -30,16 +30,13 @@ export default function LeadForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (form.phone.trim() && !consent) {
-      setStatus("error");
-      return;
-    }
     setStatus("loading");
     try {
       await submitLead({
         ...form,
         lead_type: leadType,
         listing_id: listingId,
+        sms_consent: consent,
       });
       setStatus("success");
       setForm({ full_name: "", email: "", phone: "", message: "" });
@@ -103,11 +100,7 @@ export default function LeadForm({
       </div>
 
       {status === "error" && (
-        <p className="mt-2 text-sm text-red-600">
-          {form.phone.trim() && !consent
-            ? "Please accept the messaging consent to continue."
-            : "Something went wrong. Please try again."}
-        </p>
+        <p className="mt-2 text-sm text-red-600">Something went wrong. Please try again.</p>
       )}
 
       <button

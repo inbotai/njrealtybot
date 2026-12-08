@@ -44,7 +44,7 @@ export default function SaveToLogCTA({
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!phone.trim() || saving || !consent) return;
+    if (!phone.trim() || saving) return;
     setSaving(true);
     setError("");
 
@@ -59,6 +59,7 @@ export default function SaveToLogCTA({
           city,
           tool_type: toolType,
           data,
+          sms_consent: consent,
         }),
       });
 
@@ -142,7 +143,7 @@ export default function SaveToLogCTA({
           <SmsConsent checked={consent} onChange={setConsent} />
           <button
             type="submit"
-            disabled={!phone.trim() || saving || !consent}
+            disabled={!phone.trim() || saving}
             className="w-full rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2.5 text-sm font-bold text-white transition hover:from-indigo-700 hover:to-purple-700 disabled:opacity-40"
           >
             {saving ? "Saving..." : "Save to My Log — Free"}

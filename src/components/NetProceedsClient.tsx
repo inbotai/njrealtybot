@@ -217,11 +217,10 @@ export default function NetProceedsClient() {
               {showLead && !leadDone && (
                 <form onSubmit={async (e) => {
                   e.preventDefault();
-                  if (!leadConsent) return;
                   try {
                     await fetch(`${IDX_API}/api/idx/leads`, {
                       method: "POST", headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ full_name: leadName, phone: leadPhone, message: `Net proceeds lead — sale $${netResult.grossPrice.toLocaleString()}, net $${netResult.netToSeller.toLocaleString()}`, lead_type: "info_request" }),
+                      body: JSON.stringify({ full_name: leadName, phone: leadPhone, message: `Net proceeds lead — sale $${netResult.grossPrice.toLocaleString()}, net $${netResult.netToSeller.toLocaleString()}`, lead_type: "info_request", sms_consent: leadConsent }),
                     });
                   } catch { /* still unlock */ }
                   setLeadDone(true);
@@ -231,7 +230,7 @@ export default function NetProceedsClient() {
                       className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gold focus:outline-none" />
                     <input type="tel" value={leadPhone} onChange={e => setLeadPhone(e.target.value)} placeholder="Phone" required
                       className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gold focus:outline-none" />
-                    <button type="submit" disabled={!leadConsent} className="rounded-lg bg-gold px-4 py-2 text-sm font-bold text-navy hover:bg-yellow-400 disabled:opacity-40">Unlock</button>
+                    <button type="submit" className="rounded-lg bg-gold px-4 py-2 text-sm font-bold text-navy hover:bg-yellow-400">Unlock</button>
                   </div>
                   <SmsConsent checked={leadConsent} onChange={setLeadConsent} />
                 </form>

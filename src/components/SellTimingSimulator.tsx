@@ -366,26 +366,35 @@ function SellTimingLeadCapture({ city, propertyType, projections, fmt }: {
 
   async function handleSubmit() {
     if (!name.trim() || !phone.trim()) { setErr("Name and phone number are required"); return; }
-    if (!consent) { setErr("Please accept the messaging consent"); return; }
     setSending(true); setErr("");
     try {
       const p = projections;
-      const results = [
-        `Sell Timing Analysis - ${city}, NJ`,
-        `Property: ${propertyType}`,
-        `Current Value: ${fmt(p[0].value)}`,
-        `3 Months: ${fmt(p[1].value)} (${p[1].appreciation >= 0 ? "+" : ""}${fmt(p[1].appreciation)})`,
-        `6 Months: ${fmt(p[2].value)} (${p[2].appreciation >= 0 ? "+" : ""}${fmt(p[2].appreciation)})`,
-        `12 Months: ${fmt(p[3].value)} (${p[3].appreciation >= 0 ? "+" : ""}${fmt(p[3].appreciation)})`,
-        ``, `Free valuation: gardenstate.ai/sell`, `Reply STOP to opt out.`,
-      ].join("\n");
-      const r = await fetch(`${IDX_API}/api/idx/send-results`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ full_name: name.trim(), phone: phone.trim(), channel: "sms", tool: "sell_timing", results }),
+      await submitLead({
+        full_name: name.trim(),
+        phone: phone.trim(),
+        message: `Sell timing analysis — ${city}, ${propertyType}`,
+        lead_type: "info_request",
+        source: "sell_timing",
+        sms_consent: consent,
       });
-      if (!r.ok) throw new Error("Send failed");
+      if (consent) {
+        const results = [
+          `Sell Timing Analysis - ${city}, NJ`,
+          `Property: ${propertyType}`,
+          `Current Value: ${fmt(p[0].value)}`,
+          `3 Months: ${fmt(p[1].value)} (${p[1].appreciation >= 0 ? "+" : ""}${fmt(p[1].appreciation)})`,
+          `6 Months: ${fmt(p[2].value)} (${p[2].appreciation >= 0 ? "+" : ""}${fmt(p[2].appreciation)})`,
+          `12 Months: ${fmt(p[3].value)} (${p[3].appreciation >= 0 ? "+" : ""}${fmt(p[3].appreciation)})`,
+          ``, `Free valuation: gardenstate.ai/sell`, `Reply STOP to opt out.`,
+        ].join("\n");
+        const r = await fetch(`${IDX_API}/api/idx/send-results`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ full_name: name.trim(), phone: phone.trim(), channel: "sms", tool: "sell_timing", results }),
+        });
+        if (!r.ok) throw new Error("Send failed");
+      }
       setSent(true);
-    } catch { setErr("Could not send. Please try again."); }
+    } catch { setErr(consent ? "Could not send. Please try again." : "Could not save. Please try again."); }
     setSending(false);
   }
 
@@ -395,8 +404,12 @@ function SellTimingLeadCapture({ city, propertyType, projections, fmt }: {
     return (
       <div className="rounded-2xl bg-white p-8 text-center shadow-lg">
         <div className="text-4xl mb-3">{"\u2705"}</div>
-        <h3 className="text-xl font-bold text-navy">Sent, {name.split(" ")[0]}!</h3>
-        <p className="text-gray-600 mt-2">Check your phone — your sell timing analysis has been texted to you.</p>
+        <h3 className="text-xl font-bold text-navy">{consent ? `Sent, ${name.split(" ")[0]}!` : "Saved"}</h3>
+        <p className="text-gray-600 mt-2">
+          {consent
+            ? "Check your phone — your sell timing analysis has been texted to you."
+            : "Your details are saved. We only send texts if you opt in."}
+        </p>
         <p className="text-gray-400 text-sm mt-4">Want a full home valuation? <a href="/sell" className="text-indigo-600 underline">Get one free here</a></p>
       </div>
     );

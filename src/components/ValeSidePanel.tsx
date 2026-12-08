@@ -183,11 +183,9 @@ export default function ValeSidePanel() {
             </button>
           )}
         </div>
-        <p className="mt-2 text-center text-[10px] text-gray-400 leading-relaxed">
-          Powered by <span className="font-medium text-indigo-500">Vale</span> from Garden State AI
-          <br />
-          By chatting, you consent to receive messages from Garden State AI.
-          Msg & data rates may apply. Reply STOP to opt out.{" "}
+        <p className="mt-2 text-center text-xs text-gray-600 leading-relaxed">
+          Vale is an AI assistant. We only send texts if you opt in.
+          Msg &amp; data rates may apply. Reply STOP to opt out.{" "}
           <a href="/privacy" target="_blank" className="underline hover:text-indigo-500">Privacy Policy</a>
           {" & "}
           <a href="/terms" target="_blank" className="underline hover:text-indigo-500">Terms</a>.

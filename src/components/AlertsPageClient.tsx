@@ -25,22 +25,17 @@ export default function AlertsPageClient() {
       setError("Please enter your city and phone number or email.");
       return;
     }
-    if (form.phone.trim() && !consent) {
-      setError("Please accept the messaging consent to continue.");
-      return;
-    }
     setSubmitting(true);
     setError("");
     try {
       const res = await fetch(`${IDX_API}/api/idx/alerts/subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, sms_consent: consent }),
       });
       const data = await res.json();
       if (data.ok) {
-        // Send confirmation SMS
-        if (form.phone) {
+        if (consent && form.phone.trim()) {
           fetch(`${IDX_API}/api/idx/send-results`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -69,8 +64,12 @@ export default function AlertsPageClient() {
           <div className="text-5xl mb-4">{"\u2705"}</div>
           <h2 className="text-2xl font-bold text-navy">You&apos;re All Set{form.full_name ? `, ${form.full_name.split(" ")[0]}` : ""}!</h2>
           <p className="mt-3 text-gray-600">
-            We&apos;ve sent a confirmation to your phone. You&apos;ll receive alerts whenever a home sells near{" "}
-            <strong>{form.address || form.city}</strong>.
+            {form.phone.trim() && consent
+              ? <>We&apos;ve sent a confirmation to your phone. You&apos;ll receive alerts whenever a home sells near{" "}
+                <strong>{form.address || form.city}</strong>.</>
+              : form.phone.trim()
+                ? "Your details are saved. We only send texts if you opt in."
+                : <>You&apos;re signed up for alerts near <strong>{form.address || form.city}</strong>.</>}
           </p>
           <p className="mt-4 text-sm text-gray-400">
             Reply to any alert to chat with Vale, our AI real estate assistant.

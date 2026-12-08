@@ -34,10 +34,6 @@ export default function CompAlertsClient() {
       setError("Please fill in your address, city, and phone number.");
       return;
     }
-    if (!consent) {
-      setError("Please accept the messaging consent to continue.");
-      return;
-    }
     setSubmitting(true);
     setError("");
     try {
@@ -52,6 +48,7 @@ export default function CompAlertsClient() {
           city: form.city,
           radius: form.radius,
           alert_type: "comp_alerts",
+          sms_consent: consent,
         }),
       });
       const data = await res.json();
@@ -59,24 +56,26 @@ export default function CompAlertsClient() {
         setError(data.error);
         return;
       }
-      // Register as lead
+      // Register as lead, including whether they opted in to texts
       await submitLead({
         full_name: form.name || "Comp Alert Subscriber",
         phone: form.phone,
         message: `Comp alert signup: ${form.address}, ${form.city} — radius ${form.radius} mi`,
         lead_type: "info_request",
         source: "comp_alerts",
+        sms_consent: consent,
       }).catch(() => {});
-      // Send confirmation SMS
-      await fetch(`${IDX_API}/api/idx/send-results`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          full_name: form.name, phone: form.phone, channel: "sms",
-          tool: "comp_alerts",
-          results: `You're signed up for Comp Alerts! You'll get a text whenever a home sells within ${form.radius} mi of ${form.address || form.city}. Reply to chat with Vale, our AI assistant. Reply STOP to opt out. - Garden State AI`,
-        }),
-      }).catch(() => {});
+      if (consent) {
+        await fetch(`${IDX_API}/api/idx/send-results`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: form.name, phone: form.phone, channel: "sms",
+            tool: "comp_alerts",
+            results: `You're signed up for Comp Alerts! You'll get a text whenever a home sells within ${form.radius} mi of ${form.address || form.city}. Reply to chat with Vale, our AI assistant. Reply STOP to opt out. - Garden State AI`,
+          }),
+        }).catch(() => {});
+      }
       setSuccess(true);
     } catch {
       setError("Connection error. Please try again.");
@@ -92,8 +91,10 @@ export default function CompAlertsClient() {
           <div className="text-5xl mb-4">{"\u2705"}</div>
           <h2 className="text-2xl font-bold text-green-800">You&apos;re All Set{form.name ? `, ${form.name.split(" ")[0]}` : ""}!</h2>
           <p className="mt-3 text-green-700">
-            We&apos;ve sent a confirmation to your phone. You&apos;ll receive alerts whenever a home sells within{" "}
-            <strong>{form.radius} mi</strong> of your address.
+            {consent
+              ? <>We&apos;ve sent a confirmation to your phone. You&apos;ll receive alerts whenever a home sells within{" "}
+                <strong>{form.radius} mi</strong> of your address.</>
+              : "Your details are saved. We only send texts if you opt in."}
           </p>
           <p className="mt-4 text-sm text-gray-500">
             Reply to any alert to chat with Vale, our AI real estate assistant.

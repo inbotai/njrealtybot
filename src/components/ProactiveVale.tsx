@@ -76,13 +76,13 @@ export default function ProactiveVale() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!phone.trim()) return;
-    if (!consent) return;
     try {
       await submitLead({
         full_name: "Proactive Lead",
         phone: phone.trim(),
         message: `Proactive nudge lead — interest: ${nudge.interest}. Page: ${pathname}`,
         lead_type: nudge.interest === "buy" ? "buyer_waitlist" : "info_request",
+        sms_consent: consent,
       });
     } catch { /* silent */ }
     setSubmitted(true);
@@ -114,7 +114,7 @@ export default function ProactiveVale() {
                 placeholder="Your phone or WhatsApp" required autoFocus
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs focus:border-gold focus:outline-none" />
               <SmsConsent checked={consent} onChange={setConsent} />
-              <button type="submit" disabled={!phone.trim() || !consent}
+              <button type="submit" disabled={!phone.trim()}
                 className="w-full rounded-lg bg-gold px-3 py-1.5 text-xs font-bold text-navy hover:bg-yellow-400 disabled:opacity-40">
                 {nudge.cta}
               </button>

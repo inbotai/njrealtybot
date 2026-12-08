@@ -41,12 +41,6 @@ export default function OpenHouseForm({ listingId, mlsNumber }: OpenHouseFormPro
       return;
     }
 
-    if (!consent) {
-      setErrorMsg("Please accept the messaging consent to continue.");
-      setStatus("error");
-      return;
-    }
-
     setStatus("loading");
     try {
       await submitLead({
@@ -57,6 +51,7 @@ export default function OpenHouseForm({ listingId, mlsNumber }: OpenHouseFormPro
         listing_id: listingId,
         lead_type: "open_house_visitor",
         source: "open_house_qr",
+        sms_consent: consent,
       });
       setStatus("success");
     } catch {

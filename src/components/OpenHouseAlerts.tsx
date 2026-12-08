@@ -13,7 +13,7 @@ export default function OpenHouseAlerts() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!city.trim() || !phone.trim() || loading || !consent) return;
+    if (!city.trim() || !phone.trim() || loading) return;
     setLoading(true);
     try {
       await submitLead({
@@ -21,6 +21,7 @@ export default function OpenHouseAlerts() {
         phone: phone.trim(),
         message: `Open house alerts for ${city.trim()}`,
         lead_type: "info_request",
+        sms_consent: consent,
       });
       setSent(true);
     } catch { /* fail silently */ }
@@ -45,7 +46,7 @@ export default function OpenHouseAlerts() {
             placeholder="Your phone or WhatsApp" required
             className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gold focus:outline-none" />
           <SmsConsent checked={consent} onChange={setConsent} />
-          <button type="submit" disabled={loading || !city.trim() || !phone.trim() || !consent}
+          <button type="submit" disabled={loading || !city.trim() || !phone.trim()}
             className="w-full rounded-lg bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-indigo-900 disabled:opacity-40">
             {loading ? "..." : "Subscribe"}
           </button>
